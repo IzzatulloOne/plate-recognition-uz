@@ -33,12 +33,38 @@ PID_RE = re.compile(r"^\d{1,12}$")
 UZ_INDEX = ROOT / "data" / "uz" / "index.json"
 
 
-def prepare(n_trailers: int, n_other: int, n_moto: int = 0, seed: int = 0) -> None:
+def _missed_square() -> list[tuple[str, dict, Path]]:
+    """Квадратные (прицепы/мото/спец) из data/uz, которых детектор не нашёл.
+
+    Это те, что ушли в missed при сборке: их нет в recog/gt.txt, они не в эталоне
+    и не в test. Разметив их руками, кормим детектор ровно его слепыми зонами.
+    """
+    from app.core import plate_rules
+    from tools.build_dataset import _eval_holdout, _split
+
+    gt = ROOT / "data" / "uz" / "recog" / "gt.txt"
+    have = {ln.split("\t")[0].split("/")[-1].split("_")[0]
+            for ln in gt.read_text().splitlines() if ln.strip()} if gt.exists() else set()
+    hp, ht = _eval_holdout()
+    done = set(json.loads(ITEMS.read_text())) if ITEMS.exists() else set()
+    out = []
+    for p, v in json.loads(UZ_INDEX.read_text()).items():
+        if (plate_rules.match(v["gt"]).plate_class in ("trailer", "moto", "special")
+                and p not in have and p not in hp and v["gt"] not in ht
+                and p not in done and _split(v["gt"]) != "test"):
+            out.append((p, v, UZ_INDEX.parent))
+    return out
+
+
+def prepare(n_trailers: int, n_other: int, n_moto: int = 0, n_missed: int = 0,
+            seed: int = 0) -> None:
     """Выбрать фото и записать предложения детектора.
 
     Трейлеры и прочее берём из eval-v2 (уже отложенная часть). Мото там всего 25,
-    поэтому их (`n_moto`) добираем из всей собранной выборки data/uz. Любое фото,
-    попавшее сюда, build_dataset исключает из обучения — эталон остаётся честным.
+    поэтому их (`n_moto`) добираем из всей собранной выборки data/uz. `n_missed` —
+    квадратные, которые детектор не нашёл (train/val, для обучения, не эталон).
+    Любое фото, попавшее сюда, build_dataset исключает из обучения как эталон,
+    кроме `n_missed`: их рамки идут в обучение через _from_hand.
 
     Можно звать повторно: уже добавленные фото пропускаются.
     """
@@ -59,8 +85,10 @@ def prepare(n_trailers: int, n_other: int, n_moto: int = 0, seed: int = 0) -> No
     others = [(p, v, BENCH) for p, v in bench.items()
               if plate_rules.match(v["gt"]).plate_class not in ("trailer", "moto", "special")]
     moto = of(json.loads(UZ_INDEX.read_text()), UZ_INDEX.parent, "moto", "special")
+    missed = _missed_square() if n_missed else []
     chosen = (rng.sample(trailers, min(n_trailers, len(trailers)))
               + rng.sample(moto, min(n_moto, len(moto)))
+              + rng.sample(missed, min(n_missed, len(missed)))
               + rng.sample(others, min(n_other, len(others))))
     rng.shuffle(chosen)
     pick = [(p, (base / v["file"]).resolve(), v["gt"]) for p, v, base in chosen]
@@ -260,10 +288,12 @@ def main() -> int:
     ap.add_argument("--trailers", type=int, default=120)
     ap.add_argument("--other", type=int, default=60)
     ap.add_argument("--moto", type=int, default=0, help="добрать N мото из data/uz в эталон")
+    ap.add_argument("--missed", type=int, default=0,
+                    help="добрать N квадратных, что детектор не нашёл (в обучение)")
     ap.add_argument("--port", type=int, default=8765)
     args = ap.parse_args()
     if args.prepare:
-        prepare(args.trailers, args.other, args.moto)
+        prepare(args.trailers, args.other, args.moto, args.missed)
         return 0
     if not ITEMS.exists():
         print("сначала: python -m tools.label_boxes --prepare")
