@@ -33,13 +33,14 @@ ARG REF=main
 RUN git clone --depth 1 --branch ${REF} ${REPO} . \
     && pip install --no-cache-dir --user -e .
 
-# Веса детектора (~5 МБ) и распознавателя (188 МБ) кладём в слой образа, а не
+# Веса детектора (~5 МБ) и распознавателя (196 МБ) кладём в слой образа, а не
 # качаем на старте: Spaces кешируют собранный образ, а холодный старт и так
-# занимает около минуты.
+# занимает около минуты. Обе обученные модели — из репозитория моделей HF
+# (fetch_yolo дал бы лишь базу для дообучения, серверу она не нужна).
 ARG WEIGHTS_REPO=IzzatulloOne/anpr-uz
-RUN python -m tools.fetch_yolo \
-    && python -c "from huggingface_hub import hf_hub_download as d; \
-d(repo_id='${WEIGHTS_REPO}', filename='best_accuracy.pth', local_dir='.')"
+RUN python -c "from huggingface_hub import hf_hub_download as d; \
+d(repo_id='${WEIGHTS_REPO}', filename='best_accuracy.pth', local_dir='.'); \
+d(repo_id='${WEIGHTS_REPO}', filename='anpr-det-v1.pt', local_dir='models')"
 
 # База событий и снапшоты. На бесплатном тарифе диск эфемерный — при перезапуске
 # Space всё обнуляется, поэтому снапшоты выключены (см. ANPR_SAVE_SNAPSHOTS ниже).

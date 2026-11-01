@@ -78,12 +78,14 @@ log "остальные зависимости"
 sudo -u "$SERVICE_USER" "$VENV/bin/pip" install -q -e "$APP"
 
 # ─────────────────────────────────────────────────────────────────────── веса
-log "веса детектора"
-sudo -u "$SERVICE_USER" bash -c "cd '$APP' && '$VENV/bin/python' -m tools.fetch_yolo"
+# Обученный детектор (~5 МБ) из репозитория моделей HF — публичный, токен не нужен.
+# fetch_yolo дал бы лишь базу для дообучения, серверу она не нужна.
+log "веса детектора (обученный anpr-det-v1, с HF)"
+sudo -u "$SERVICE_USER" bash -c "cd '$APP' && '$VENV/bin/python' -c 'from huggingface_hub import hf_hub_download as d; d(repo_id=\"IzzatulloOne/anpr-uz\", filename=\"anpr-det-v1.pt\", local_dir=\"models\")'"
 
 if [ ! -f "$APP/best_accuracy.pth" ]; then
     if [ -n "${WEIGHTS_URL:-}" ]; then
-        log "скачиваю распознаватель (188 МБ)"
+        log "скачиваю распознаватель (196 МБ)"
         sudo -u "$SERVICE_USER" curl -fL --progress-bar -o "$APP/best_accuracy.pth" "$WEIGHTS_URL"
     else
         die "нет best_accuracy.pth.
@@ -94,7 +96,7 @@ if [ ! -f "$APP/best_accuracy.pth" ]; then
     sudo mv /tmp/best_accuracy.pth $APP/ && sudo chown $SERVICE_USER: $APP/best_accuracy.pth"
     fi
 fi
-# 188 МБ — если файл заметно меньше, это страница с ошибкой, а не веса
+# 196 МБ — если файл заметно меньше, это страница с ошибкой, а не веса
 SIZE=$(stat -c%s "$APP/best_accuracy.pth")
 [ "$SIZE" -gt 100000000 ] || die "best_accuracy.pth весит $SIZE байт — качалось не то"
 
