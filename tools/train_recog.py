@@ -42,6 +42,7 @@ from app.core.recognizer import PlateRecognizer, moto_unfold, prep_gray, unfold_
 
 ROOT = Path(__file__).resolve().parent.parent
 EVAL_INDEX = ROOT / "data" / "eval" / "index.json"
+EVAL_COLOR_INDEX = ROOT / "data" / "eval-color" / "index.json"
 #: класс -> как развернуть квадратный кроп в одну строку. Прицеп — верх над низом,
 #: мото/спец — сетка 2x2 (регион в правом окне). Обучение и чтение режут одной
 #: функцией, иначе модель увидит в работе не то, на чём училась.
@@ -69,12 +70,16 @@ def split_of(plate: str) -> str:
 
 
 def eval_holdout() -> tuple[set[str], set[str]]:
-    """pid и тексты эталонной выборки eval_uz. Текст — потому что та же машина
-    на другом снимке для модели почти тот же пример."""
-    if not EVAL_INDEX.exists():
-        return set(), set()
-    ev = json.loads(EVAL_INDEX.read_text())
-    return set(ev), {v["gt"] for v in ev.values()}
+    """pid и тексты эталонных выборок eval_uz (обычной и цветной). Текст — потому что
+    та же машина на другом снимке для модели почти тот же пример."""
+    pids: set[str] = set()
+    texts: set[str] = set()
+    for index in (EVAL_INDEX, EVAL_COLOR_INDEX):
+        if index.exists():
+            ev = json.loads(index.read_text())
+            pids |= set(ev)
+            texts |= {v["gt"] for v in ev.values()}
+    return pids, texts
 
 
 def load_samples(data: Path, limit: int = 0) -> tuple[list[dict], Counter]:

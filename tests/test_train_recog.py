@@ -19,6 +19,7 @@ def test_eval_photos_never_reach_training(tmp_path, monkeypatch):
     ev = tmp_path / "eval.json"
     ev.write_text(json.dumps({"111": {"gt": "01A123BC"}, "222": {"gt": "4169AA70"}}))
     monkeypatch.setattr(tr, "EVAL_INDEX", ev)
+    monkeypatch.setattr(tr, "EVAL_COLOR_INDEX", tmp_path / "нет-цветного.json")
     (tmp_path / "gt.txt").write_text(
         "images/111_01A123BC.jpg\t01A123BC\n"   # то же фото, что в эталоне
         "images/333_4169AA70.jpg\t4169AA70\n"   # другое фото той же машины
@@ -27,6 +28,22 @@ def test_eval_photos_never_reach_training(tmp_path, monkeypatch):
     samples, skipped = tr.load_samples(tmp_path)
     assert [s["text"] for s in samples] == ["8815BA01"]
     assert samples[0]["cls"] == "trailer"
+    assert skipped["в эталоне eval"] == 2
+
+
+def test_color_eval_photos_never_reach_training(tmp_path, monkeypatch):
+    """Цветной эталон — тоже экзамен: 33 из его 39 номеров раньше попали в обучение."""
+    color = tmp_path / "eval-color.json"
+    color.write_text(json.dumps({"555": {"gt": "01M021672"}}))
+    monkeypatch.setattr(tr, "EVAL_INDEX", tmp_path / "нет-обычного.json")
+    monkeypatch.setattr(tr, "EVAL_COLOR_INDEX", color)
+    (tmp_path / "gt.txt").write_text(
+        "images/555_01M021672.jpg\t01M021672\n"   # то же фото, что в цветном эталоне
+        "images/666_01M021672.jpg\t01M021672\n"   # другое фото той же машины
+        "images/777_8815BA01.jpg\t8815BA01\n"
+    )
+    samples, skipped = tr.load_samples(tmp_path)
+    assert [s["text"] for s in samples] == ["8815BA01"]
     assert skipped["в эталоне eval"] == 2
 
 

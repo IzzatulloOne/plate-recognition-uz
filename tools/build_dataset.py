@@ -46,6 +46,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "uz"
 INDEX = DATA / "index.json"
 EVAL_INDEX = ROOT / "data" / "eval" / "index.json"
+#: цветной эталон (eval_uz --colors yellow,green --out data/eval-color) — тоже экзамен
+EVAL_COLOR_INDEX = ROOT / "data" / "eval-color" / "index.json"
 
 DATA_YAML = """# Датасет номеров Узбекистана, разметка получена автоматически
 # (бокс от YOLO, проверен совпадением OCR с текстом номера с platesmania).
@@ -103,17 +105,26 @@ def write_benchmark(items: dict) -> Path:
 
 
 def _eval_holdout() -> tuple[set[str], set[str]]:
-    """pid и тексты эталонной выборки tools.eval_uz — в датасет им нельзя.
+    """pid и тексты эталонных выборок tools.eval_uz (data/eval и data/eval-color) —
+    в датасет им нельзя.
 
     data/uz набиралась с тех же страниц галереи, что и data/eval: общих фото
     нашлось 41. Модель, видевшая экзамен, дала бы на замере 72/80 красивую
     цифру, которая ничего не значит. Текст исключаем тоже: та же машина на
     другом снимке для модели почти тот же пример.
+
+    Цветную выборку долго не исключали, и 33 из её 39 номеров оказались в
+    обучающем наборе: замер на них после дообучения (38/39) перестал что-либо
+    значить.
     """
-    if not EVAL_INDEX.exists():
-        return set(), set()
-    ev = json.loads(EVAL_INDEX.read_text())
-    return set(ev), {v["gt"] for v in ev.values()}
+    pids: set[str] = set()
+    texts: set[str] = set()
+    for index in (EVAL_INDEX, EVAL_COLOR_INDEX):
+        if index.exists():
+            ev = json.loads(index.read_text())
+            pids |= set(ev)
+            texts |= {v["gt"] for v in ev.values()}
+    return pids, texts
 
 
 def _lev(a: str, b: str) -> int:

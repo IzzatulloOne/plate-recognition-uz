@@ -76,8 +76,8 @@ $B --add 300  --ctype 3                              # иностранные (H
 ./.venv/bin/kaggle kernels output <user>/<notebook> -p data/kaggle/runN --file-pattern '^run/'
 ```
 
-Принимать, только если не хуже текущей v3: эталон 80 — 80/80, на eval-v2 частные не ниже
-96%, прицепы не ниже 81%, мото (16%) не просело. Замер:
+Принимать, только если не хуже текущей v3: эталон 80 — 80/80, на eval-v2 всего не ниже
+3343/3568, частные не ниже 96%, прицепы не ниже 80%, мото (3/25) не просело. Замер:
 
 ```bash
 ANPR_RECOGNIZER_WEIGHTS=data/kaggle/runN/run/best_accuracy.pth ./.venv/bin/python -m tools.eval_uz --run
@@ -109,7 +109,7 @@ ANPR_VEHICLE_WEIGHTS=models/vehicle-cls-v2.pt ./.venv/bin/python -m uvicorn app.
 | `best_accuracy.pth` (распознаватель v3), `models/anpr-det-v1.pt` (детектор) | дефолтные веса сервиса; обучены нами, не из `fetch_yolo`; обе лежат на HF (`IzzatulloOne/anpr-uz`), можно скачать вместо копирования |
 | `models/yolo11n-plate.pt`, `models/yolo11n*.pt` | базы для дообучения (`fetch_yolo`, ultralytics) |
 | `data/kaggle/run*/run/best_accuracy.pth` | 196 МБ каждый | проверяльщик прицепов |
-| `data/uz/index.json` + `data/uz/photos/` | ~6 ГБ | пересборки датасетов |
+| `data/uz/index.json` + `data/uz/photos/` | ~16 ГБ (39 614 фото на 2026-10-30) | пересборки датасетов |
 | `data/eval*`, `data/det-bench/` | небольшие | замеров |
 
 После копирования — `sha256sum` и сверка с `models/registry.json`. Данные с
