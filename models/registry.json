@@ -9,9 +9,9 @@
    "файл": "best_accuracy.pth",
    "sha256": "316900e08f6d4955390828331d82900e5675b1c3e8511bb82186fe0d6e28cfc7",
    "МБ": 196.1,
-   "статус": "в работе (по умолчанию)",
+   "статус": "заменён v2, затем v3; остаётся базой для дообучения",
    "что": "распознаватель TPS-ResNet-BiLSTM-CTC, 49.0 млн параметров, две CTC-головы",
-   "откуда": "huggingface.co/IzzatulloOne/anpr-uz (публично), файл best_accuracy.pth",
+   "откуда": "huggingface.co/IzzatulloOne/anpr-uz (публично), best_accuracy.pth в ревизии d40bd54bafd5df941f8cf672d2866abeabd9b47c — с 2026-12-06 на main лежит v3: hf_hub_download(..., revision='d40bd54bafd5df941f8cf672d2866abeabd9b47c')",
    "замеры": {
     "эталон 80": "72/80",
     "частные": "60/64",
@@ -138,6 +138,7 @@
    "статус": "в работе (дефолт; старый models/yolo11n-plate.pt остаётся как база для дообучения)",
    "что": "дообучен с yolo11n-plate на 3019 фото (2119 квадратных, 272 мото с ручной разметкой)",
    "откуда": "Kaggle <kaggle-user>/anpr-det-v1, скачано в data/kaggle/det_run",
+   "на HF": "huggingface.co/IzzatulloOne/anpr-uz, файл anpr-det-v1.pt (sha256 на HF совпадает, проверено 2026-12-06); его берёт notebooks/demo.ipynb и деплой",
    "параметры": {
     "база": "detector-base yolo11n-plate",
     "imgsz": 960,
@@ -160,6 +161,7 @@
    "статус": "в работе (установлен; v2 в best_accuracy.pth.bak-v2)",
    "что": "переобучен на 30132 кропах (прицепов 3630 против 1859 у v2)",
    "откуда": "Kaggle <kaggle-user>/anpr-recog-v3, data/kaggle/run3",
+   "на HF": "huggingface.co/IzzatulloOne/anpr-uz, best_accuracy.pth на main, коммит cce188adedbd517fdd23f871c19c49c47135f731 (2026-12-06); sha256 на HF совпадает с локальным",
    "замеры сквозные": {
     "eval-80": "80/80 (v2 было 78)",
     "eval-v2": "как v2: прицепы 81%, частные 96%, мото 16%",
@@ -180,7 +182,7 @@
   },
   "разбиение": "по тексту номера (build_dataset._split): test 10% = eval-v2, val 10%",
   "эталоны": {
-   "data/eval": "80 фото, исторический (72/80)",
+   "data/eval": "80 фото, исторический (v1 72/80, v2 78/80, v3 80/80)",
    "data/eval-v2": "1273 фото: частные 531, прицепы 438, юрлица 207, M 63, H 34",
    "data/det-bench": "180 фото для детектора, рамки ставит человек (tools.label_boxes)"
   }

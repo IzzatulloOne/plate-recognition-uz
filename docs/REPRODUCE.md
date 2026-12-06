@@ -25,9 +25,11 @@ uv venv
 # CUDA: на этом ноутбуке (только Intel UHD) окружение весило 7.5 ГБ вместо 1.7.
 uv pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
 uv pip install -e ".[dev,scrape]"                 # scrape — selenium для сбора
-./.venv/bin/python -m tools.fetch_yolo            # детектор номеров -> models/
+./.venv/bin/python -m tools.fetch_yolo            # база детектора -> models/ (для дообучения)
+# рабочие веса сервиса — обученные нами, обе с HF: распознаватель v3 и детектор v1
 ./.venv/bin/python -c "from huggingface_hub import hf_hub_download as d; \
-d('IzzatulloOne/anpr-uz', 'best_accuracy.pth', local_dir='.')"
+d('IzzatulloOne/anpr-uz', 'best_accuracy.pth', local_dir='.'); \
+d('IzzatulloOne/anpr-uz', 'anpr-det-v1.pt', local_dir='models')"
 ./.venv/bin/python -c "from ultralytics.utils.downloads import attempt_download_asset as a; \
 a('models/yolo11n.pt'); a('models/yolo11n-cls.pt')"
 sha256sum best_accuracy.pth models/*.pt           # сверить с models/registry.json
@@ -104,7 +106,7 @@ ANPR_VEHICLE_WEIGHTS=models/vehicle-cls-v2.pt ./.venv/bin/python -m uvicorn app.
 
 | Что | Размер | Нужно для |
 |---|---|---|
-| `best_accuracy.pth` (распознаватель v2), `models/anpr-det-v1.pt` (детектор) | дефолтные веса сервиса; как и `best_accuracy.pth`, обученные нами — не из `fetch_yolo`, копировать или залить на HF |
+| `best_accuracy.pth` (распознаватель v3), `models/anpr-det-v1.pt` (детектор) | дефолтные веса сервиса; обучены нами, не из `fetch_yolo`; обе лежат на HF (`IzzatulloOne/anpr-uz`), можно скачать вместо копирования |
 | `models/yolo11n-plate.pt`, `models/yolo11n*.pt` | базы для дообучения (`fetch_yolo`, ultralytics) |
 | `data/kaggle/run*/run/best_accuracy.pth` | 188 МБ каждый | проверяльщик прицепов |
 | `data/uz/index.json` + `data/uz/photos/` | ~6 ГБ | пересборки датасетов |
