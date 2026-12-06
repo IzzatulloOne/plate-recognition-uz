@@ -13,10 +13,11 @@ dist/
 data/
 runs/
 
-# веса: качаются скриптом (tools/fetch_yolo.py), в репозиторий не кладём
+# веса: обе обученные модели лежат на HF Hub (IzzatulloOne/anpr-uz), в репозиторий не
+# кладём; tools/fetch_yolo.py качает только базу для дообучения
 models/*.pt
 models/*.onnx
-# best_accuracy.pth — 196 МБ, храните в LFS или рядом с деплоем
+# best_accuracy.pth — распознаватель v3, 196 МБ, с HF Hub
 best_accuracy.pth
 
 # рабочие заметки и логи отладки — не для репозитория

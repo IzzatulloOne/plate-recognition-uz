@@ -76,8 +76,8 @@ $B --add 300  --ctype 3                              # иностранные (H
 ./.venv/bin/kaggle kernels output <user>/<notebook> -p data/kaggle/runN --file-pattern '^run/'
 ```
 
-Принимать, только если: эталон 80 не ниже 72/80, частные не ниже 60/64, прицепы выше
-58/224. Замер:
+Принимать, только если не хуже текущей v3: эталон 80 — 80/80, на eval-v2 частные не ниже
+96%, прицепы не ниже 81%, мото (16%) не просело. Замер:
 
 ```bash
 ANPR_RECOGNIZER_WEIGHTS=data/kaggle/runN/run/best_accuracy.pth ./.venv/bin/python -m tools.eval_uz --run
@@ -90,7 +90,7 @@ ANPR_RECOGNIZER_WEIGHTS=... ./.venv/bin/python -m tools.eval_uz --run --out data
 ./.venv/bin/python -m tools.label_boxes --prepare && ./.venv/bin/python -m tools.label_boxes
 ./.venv/bin/python -m tools.kaggle_bundle --detector    # -> data/kaggle/anpr-uz-det.zip
 # Kaggle: notebooks/train_detector_kaggle.ipynb -> runs/det/weights/best.pt
-./.venv/bin/python -m tools.eval_detector models/yolo11n-plate.pt <best.pt>
+./.venv/bin/python -m tools.eval_detector models/anpr-det-v1.pt <best.pt>   # против текущего
 ```
 
 ## 6. Модель машины
@@ -108,7 +108,7 @@ ANPR_VEHICLE_WEIGHTS=models/vehicle-cls-v2.pt ./.venv/bin/python -m uvicorn app.
 |---|---|---|
 | `best_accuracy.pth` (распознаватель v3), `models/anpr-det-v1.pt` (детектор) | дефолтные веса сервиса; обучены нами, не из `fetch_yolo`; обе лежат на HF (`IzzatulloOne/anpr-uz`), можно скачать вместо копирования |
 | `models/yolo11n-plate.pt`, `models/yolo11n*.pt` | базы для дообучения (`fetch_yolo`, ultralytics) |
-| `data/kaggle/run*/run/best_accuracy.pth` | 188 МБ каждый | проверяльщик прицепов |
+| `data/kaggle/run*/run/best_accuracy.pth` | 196 МБ каждый | проверяльщик прицепов |
 | `data/uz/index.json` + `data/uz/photos/` | ~6 ГБ | пересборки датасетов |
 | `data/eval*`, `data/det-bench/` | небольшие | замеров |
 

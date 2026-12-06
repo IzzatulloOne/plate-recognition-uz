@@ -1,8 +1,10 @@
 """Детектор номерных пластин на YOLO (ultralytics).
 
-Веса по умолчанию: models/yolo11n-plate.pt — YOLO11n, дообученный на номерах
-(morsetechlab/yolov11-license-plate-detection). На CPU ~42 мс/кадр @640.
-Замена на 's'/'m' — одна переменная окружения ANPR_DETECTOR_WEIGHTS.
+Веса по умолчанию: models/anpr-det-v1.pt — YOLO11n, дообученный на узбекских номерах
+(в том числе квадратных: прицепы, мото); лежит на HF Hub, IzzatulloOne/anpr-uz.
+База для дообучения — models/yolo11n-plate.pt (morsetechlab/yolov11-license-plate-
+detection), на CPU она давала ~42 мс/кадр @640. Замена весов — одна переменная
+окружения ANPR_DETECTOR_WEIGHTS.
 """
 
 from __future__ import annotations
@@ -52,7 +54,10 @@ class PlateDetector:
         weights = Path(weights)
         if not weights.exists():
             raise FileNotFoundError(
-                f"нет весов детектора: {weights}. Запустите: python -m tools.fetch_yolo"
+                f"нет весов детектора: {weights}. Скачайте с HF: hf_hub_download("
+                f"'IzzatulloOne/anpr-uz', 'anpr-det-v1.pt', local_dir='models') — "
+                "команда целиком в README, «Быстрый старт». tools.fetch_yolo даёт только "
+                "базу для дообучения"
             )
         self.model = YOLO(str(weights))
         self.imgsz = imgsz

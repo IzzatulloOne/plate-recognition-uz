@@ -3,7 +3,8 @@
 Два источника:
 
   n/s/m/l/x — morsetechlab/yolov11-license-plate-detection (YOLO11 разных размеров).
-          Размер n — детектор по умолчанию в этом проекте, он же в ANPR_DETECTOR_WEIGHTS.
+          Размер n — база для дообучения (models/yolo11n-plate.pt). Рабочий детектор
+          сервиса — дообученный anpr-det-v1.pt, он берётся с HF Hub (см. README).
   lpr   — license_plate_detector.pt из репозитория
           Muhammad-Zeerak-Khan/Automatic-License-Plate-Recognition-using-YOLOv8
           (YOLOv8n). Для сравнения.
@@ -15,7 +16,7 @@
     yolo11n-plate      37/40 найдено,  66 мс/кадр
     yolo11s-plate      37/40 найдено, 167 мс/кадр   <- медленнее, не точнее
 
-    python -m tools.fetch_yolo              # yolo11n (по умолчанию, его ждёт конфиг)
+    python -m tools.fetch_yolo              # yolo11n (по умолчанию) — база для дообучения
     python -m tools.fetch_yolo -m n lpr     # несколько
     python -m tools.fetch_yolo -m s --onnx  # только для yolo11*
 """
@@ -77,7 +78,9 @@ def main() -> int:
         dst = fetch(name, args.onnx)
         print(f"{dst}  ({dst.stat().st_size / 1e6:.1f} MB)")
     print(
-        "\nВыбор весов: ANPR_DETECTOR_WEIGHTS=models/yolo11n-plate.pt в .env"
+        "\nЭто база для дообучения, а не рабочий детектор сервиса: квадратные номера она"
+        "\nнаходит хуже. Рабочий — anpr-det-v1.pt с HF (команда в README, «Быстрый старт»)."
+        "\nВыбор весов: ANPR_DETECTOR_WEIGHTS=... в .env"
         "\nСравнить на своих данных: python -m tools.eval_uz --compare models/*.pt"
     )
     return 0
